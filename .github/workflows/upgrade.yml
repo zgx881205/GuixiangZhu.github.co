@@ -44,7 +44,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
         with:
-          package_json_path: ./package.json
+          package_json_file: ./package.json
           run_install: false
 
       - name: Setup Go
@@ -65,34 +65,86 @@ jobs:
           VERSION_TYPE: ${{ inputs.version_type || 'Stable' }}
         run: |
           FLAGS="--yes --ci"
-          
+
           if [ "$VERSION_TYPE" == "Beta (Preview)" ]; then
             FLAGS="$FLAGS --canary"
           fi
-          
+
           echo "Running upgrade with flags: $FLAGS"
           pnpm dlx hugoblox@latest upgrade $FLAGS
 
+      # Push the upgraded files to a branch first. Repositories created from the
+      # template start without "Allow GitHub Actions to create and approve pull
+      # requests", so opening a PR can be refused; the branch is still useful and
+      # gives a one-click compare link.
+      - name: Push upgrade branch
+        id: branch
+        env:
+          BRANCH: chore/upgrade-hugoblox
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "HugoBlox modules are already up to date - nothing to push."
+            exit 0
+          fi
 
-      - name: Create Pull Request
-        uses: peter-evans/create-pull-request@v8
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          commit-message: "chore(deps): upgrade hugoblox modules"
-          title: "⬆️ Upgrade HugoBlox Modules"
-          body: |
-            This PR upgrades the [HugoBlox](https://hugoblox.com) modules to the latest version.
-            
-            **Changes:**
-            - Updated Hugo Modules (go.mod/go.sum)
-            - Applied automatic migrations (if any)
-            
-            **Verification:**
-            - [ ] Check the Deploy Preview to ensure everything looks correct.
-            - [ ] Merge this PR to apply the updates.
-          branch: "chore/upgrade-hugoblox-${{ github.run_id }}"
-          delete-branch: true
-          base: main
-          labels: |
-            dependencies
-            automated-pr
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -m "chore(deps): upgrade hugoblox modules"
+          git push --force origin "$BRANCH"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Open pull request
+        if: steps.branch.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: chore/upgrade-hugoblox
+        run: |
+          COMPARE="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/main...${BRANCH}?expand=1"
+
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
+            echo "A pull request for $BRANCH is already open; the push above updated it."
+            exit 0
+          fi
+
+          BODY=$(mktemp)
+          cat > "$BODY" <<'EOF'
+          This PR upgrades the [HugoBlox](https://hugoblox.com) modules to the latest version.
+
+          **Changes:**
+          - Updated Hugo Modules (go.mod/go.sum)
+          - Applied automatic migrations (if any)
+
+          **Verification:**
+          - [ ] Check the Deploy Preview to ensure everything looks correct.
+          - [ ] Merge this PR to apply the updates.
+          EOF
+
+          ERR=$(mktemp)
+          if gh pr create --base main --head "$BRANCH" \
+              --title "⬆️ Upgrade HugoBlox Modules" \
+              --body-file "$BODY" 2>"$ERR"; then
+            exit 0
+          fi
+
+          # Expected on repositories that keep the template default of not letting
+          # GitHub Actions open pull requests. The upgrade is on the branch, so give
+          # a compare link instead of failing the whole run.
+          if grep -qi "not permitted to create or approve pull requests" "$ERR"; then
+            echo "::warning title=Pull request not opened::GitHub Actions may not open pull requests in this repository. Open it here: $COMPARE"
+            {
+              echo "### ⬆️ HugoBlox upgrade is ready"
+              echo ""
+              echo "The upgrade is on branch \`$BRANCH\`, but this repository does not let GitHub Actions open pull requests."
+              echo ""
+              echo "**[Open the pull request]($COMPARE)**"
+              echo ""
+              echo "To let this workflow open pull requests itself, enable *Allow GitHub Actions to create and approve pull requests* under **Settings → Actions → General → Workflow permissions**."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          cat "$ERR"
+          exit 1
