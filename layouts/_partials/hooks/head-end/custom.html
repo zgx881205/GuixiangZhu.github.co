@@ -108,10 +108,12 @@ html:has(link[rel="canonical"][href$="/gruops/"]) .page-body > div:first-child >
   --panel-end: var(--color-primary-50);
   --panel-opacity: 30%;
   flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 7.75rem));
   align-content: center;
   justify-content: center;
-  gap: .625rem;
-  padding: 1.25rem;
+  gap: clamp(.45rem, 2.6cqi, .75rem);
+  padding: clamp(.75rem, 5cqi, 1.375rem);
   background: linear-gradient(to bottom right in oklab,
     color-mix(in oklab, var(--panel-start) 90%, transparent),
     color-mix(in oklab, var(--panel-end) var(--panel-opacity), transparent));
@@ -131,24 +133,37 @@ html:has(link[rel="canonical"][href$="/gruops/"]) .page-body > div:first-child >
   box-shadow: 0 20px 25px -5px #0000001a, 0 8px 10px -6px #0000001a;
 }
 .dark #about .flex-wrap.gap-3:hover { border-color: var(--color-primary-800); }
+/* Equal-width topics, with room for five-character labels. */
 #about .flex-wrap.gap-3 > span {
+  display: grid;
+  place-items: center;
   white-space: nowrap;
-  text-align: center;
-  padding: .375rem .875rem;
+  transition-property: color, background-color, border-color;
+  font-size: clamp(.875rem, 4.4cqi, 1rem);
+  font-weight: 500;
   line-height: 1.4;
+  padding: .45rem .125rem;
+  border-radius: .625rem;
+  color: var(--color-primary-900);
+  background: color-mix(in oklab, var(--color-primary-100) 60%, transparent);
+  border-color: color-mix(in oklab, var(--color-primary-200) 55%, transparent);
 }
-/* Center the final pair of topics in a three-column layout. */
-@container interests (min-width: 21rem) {
-  #about .flex-wrap.gap-3:has(> span:nth-child(8):last-child) {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 2.75rem));
+.dark #about .flex-wrap.gap-3 > span {
+  color: var(--color-primary-100);
+  background: color-mix(in oklab, var(--color-primary-900) 40%, transparent);
+  border-color: color-mix(in oklab, var(--color-primary-400) 25%, transparent);
+}
+@container interests (width < 17.5rem) {
+  #about .flex-wrap.gap-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: .75rem;
+    gap: .4rem;
   }
-  #about .flex-wrap.gap-3 > span {
-    grid-column: span 2;
-    padding-inline: .25rem;
-  }
-  #about .flex-wrap.gap-3 > span:nth-child(7) {
-    grid-column: 2 / span 2;
+  #about .flex-wrap.gap-3 > span { padding-block: .25rem; }
+  #about .flex-wrap.gap-3 > span:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - .2rem);
   }
 }
 @media (min-width: 40rem) {
@@ -190,8 +205,6 @@ html:has(link[rel="canonical"][href$="/gruops/"]) .page-body > div:first-child >
     gap: .625rem;
     text-align: center;
   }
-  #about .flex-wrap.gap-3 { padding: 1rem .625rem; gap: .5rem; }
-  #about .flex-wrap.gap-3 > span { padding: .375rem .5rem; font-size: .9375rem; }
 }
 @media (48rem <= width < 60rem) {
   #about .grid.gap-6 > .group .text-base { font-size: .875rem; }
