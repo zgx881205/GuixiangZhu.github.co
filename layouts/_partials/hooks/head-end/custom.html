@@ -137,9 +137,9 @@ html:has(link[rel="canonical"][href$="/gruops/"]) .page-body > div:first-child >
   padding: .375rem .875rem;
   line-height: 1.4;
 }
-/* Balance the seven topics in three centered rows where space permits. */
-@container interests (min-width: 19rem) {
-  #about .flex-wrap.gap-3:has(> span:nth-child(7):last-child) {
+/* Center the final pair of topics in a three-column layout. */
+@container interests (min-width: 21rem) {
+  #about .flex-wrap.gap-3:has(> span:nth-child(8):last-child) {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 2.75rem));
   }
@@ -147,7 +147,7 @@ html:has(link[rel="canonical"][href$="/gruops/"]) .page-body > div:first-child >
     grid-column: span 2;
     padding-inline: .25rem;
   }
-  #about .flex-wrap.gap-3 > span:is(:first-child, :nth-child(6)) {
+  #about .flex-wrap.gap-3 > span:nth-child(7) {
     grid-column: 2 / span 2;
   }
 }
