@@ -1,0 +1,39 @@
+{{- $item := .item -}}
+{{- $image := $item.Resources.GetMatch "featured.*" -}}
+{{- $src := "" -}}
+{{- $alt := "" -}}
+{{/* Prefer the first inline Markdown photo over the article's featured image. */}}
+{{- range findRESubmatch `!\[([^\]]*)\]\(\s*<?([^\s)>]+)>?[^)]*\)` $item.RawContent 1 -}}
+  {{- $path := index . 2 -}}
+  {{- $caption := index . 1 -}}
+  {{- if hasPrefix $path "https://" -}}
+    {{- $src = $path -}}
+    {{- $alt = $caption -}}
+  {{- else -}}
+    {{- with $item.Resources.GetMatch (strings.TrimPrefix "./" $path) -}}
+      {{- $image = . -}}
+      {{- $alt = $caption -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if and (not $src) $image -}}
+  {{- if and (reflect.IsImageResourceProcessable $image) (gt $image.Width 800) -}}
+    {{- $image = $image.Resize "800x webp q84" -}}
+  {{- end -}}
+  {{- $src = $image.RelPermalink -}}
+{{- end -}}
+<article>
+  <a class="news-story" href="{{ $item.RelPermalink }}">
+    {{ with $src }}
+      <img class="news-photo" src="{{ . }}" alt="{{ $alt }}" loading="lazy" decoding="async">
+    {{ end }}
+    <div class="news-copy">
+      <time class="text-sm text-zinc-600 dark:text-zinc-400" datetime="{{ $item.Date.Format "2006-01-02" }}">{{ $item.Date.Format "2006年1月2日" }}</time>
+      <h2 class="font-semibold text-zinc-800 dark:text-zinc-100">{{ $item.Title }}</h2>
+      {{ with partial "functions/get_summary" $item }}
+        <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ . | plainify }}</p>
+      {{ end }}
+      <span class="text-sm font-medium text-primary-600 dark:text-primary-400">{{ T "read_more" | default "阅读更多" }} <span aria-hidden="true">→</span></span>
+    </div>
+  </a>
+</article>

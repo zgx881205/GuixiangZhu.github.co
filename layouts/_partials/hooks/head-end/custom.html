@@ -33,4 +33,48 @@ html:has(link[rel="canonical"][href$="/gruops/"]) .page-body > div:first-child >
   font-weight: var(--font-weight-bold);
   line-height: var(--text-3xl--line-height);
 }
+/* Homepage news */
+#news .news-list {
+  width: min(100%, 60rem);
+  margin: 0 auto 2rem;
+}
+#news article + article {
+  border-top: 1px solid rgb(128 128 128 / 22%);
+}
+#news .news-story {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 3vw, 2rem);
+  padding: 1.6rem 0;
+  text-decoration: none;
+}
+#news .news-photo {
+  flex: none;
+  width: 32%;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  border-radius: .75rem;
+}
+#news .news-copy {
+  min-width: 0;
+  display: grid;
+  gap: .5rem;
+  text-align: left;
+}
+#news .news-copy time { font-variant-numeric: tabular-nums; }
+#news .news-copy h2 {
+  font-size: clamp(1.0625rem, 1.7vw, 1.2rem);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#news .news-copy p { line-height: 1.8; }
+#news .news-story:is(:hover, :focus-visible) h2 {
+  text-decoration: underline;
+  text-underline-offset: .22em;
+  text-decoration-thickness: 1px;
+}
+@media (max-width: 42rem) {
+  #news .news-story { flex-direction: column; align-items: stretch; gap: .9rem; }
+  #news .news-photo { width: 100%; }
+}
 </style>
