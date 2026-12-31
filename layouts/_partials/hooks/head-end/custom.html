@@ -170,12 +170,6 @@ html:has(link[rel="canonical"][href$="/gruops/"]) .page-body > div:first-child >
   #about .resume-biography h3 { font-size: var(--text-2xl); }
 }
 @media (min-width: 48rem) {
-  #about .resume-biography > .max-w-7xl > .grid {
-    row-gap: 0;
-  }
-  #about .resume-biography [class~="md:col-span-4"] {
-    grid-row: 1 / 3;
-  }
   #about .resume-biography [class~="md:col-span-8"] {
     display: contents;
   }
@@ -208,6 +202,40 @@ html:has(link[rel="canonical"][href$="/gruops/"]) .page-body > div:first-child >
 }
 @media (48rem <= width < 60rem) {
   #about .grid.gap-6 > .group .text-base { font-size: .875rem; }
+}
+/* Place the official link below the profile, opposite the final bio line. */
+#about [class~="md:col-span-8"] > div:has(> a.inline-flex) {
+  display: flex;
+  justify-content: center;
+  order: -1;
+  margin-bottom: 2.5rem;
+}
+@media (min-width: 48rem) {
+  #about .resume-biography > .max-w-7xl > .grid {
+    grid-template-rows: 1fr auto auto;
+    row-gap: 0;
+  }
+  #about .resume-biography [class~="md:col-span-4"] {
+    grid-area: 1 / 1 / 2 / 5;
+  }
+  #about [class~="md:col-span-8"] > div:has(.bio-text) {
+    grid-area: 1 / 5 / 3 / -1;
+    align-self: end;
+    margin-bottom: 3rem;
+  }
+  #about .bio-text > p:last-child { margin-bottom: 0; }
+  #about [class~="md:col-span-8"] > div:has(> a.inline-flex) {
+    grid-area: 2 / 1 / 3 / 5;
+    align-self: end;
+    /* Account for the space below the glyphs in the last line. */
+    margin: 1.5rem 0 3.375rem;
+  }
+}
+@media (48rem <= width < 56rem) {
+  #about [class~="md:col-span-8"] > div > a.inline-flex {
+    padding-inline: 1rem;
+    font-size: 1rem;
+  }
 }
 #about .avatar-wrapper > .avatar-emoji {
   font-size: 0;
